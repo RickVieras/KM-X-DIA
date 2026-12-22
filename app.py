@@ -15,6 +15,7 @@ import requests
 
 from km_processor import merge_source, apply_non_operated, build_report, build_report_from_file, line_efficiency, line_values, write_report_from_payload
 from supabase_history import SupabaseHistory
+from detailed_report import detailed_report
 
 app = Flask(__name__, template_folder=".")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
@@ -496,6 +497,33 @@ def file_too_large(_error):
 @app.get("/baixar-planilha")
 def download():
     try:
+        detailed = request.args.get("resumo") == "detalhado"
+        day = request.args.get("dia", "")
+        source = request.args.get("fonte", "")
+        if detailed:
+            try:
+                selected = datetime.strptime(day, "%Y-%m-%d").date()
+            except ValueError:
+                return jsonify({"error": "Escolha um dia válido para o resumo detalhado."}), 400
+            year = request.args.get("ano", type=int)
+            month = request.args.get("mes", type=int)
+            if (year is not None and year != selected.year) or (month is not None and month != selected.month):
+                return jsonify({"error": "O dia escolhido deve pertencer ao mês selecionado."}), 400
+            if HISTORY.enabled:
+                row = HISTORY.get_month(selected.year, selected.month)
+                if not row:
+                    return jsonify({"error": "O período selecionado não foi encontrado."}), 404
+                payload = row.get("dados_dashboard") or {}
+            elif DATA.exists():
+                payload = json.loads(DATA.read_text(encoding="utf-8"))
+            else:
+                return jsonify({"error": "Atualize a base antes de baixar o resumo detalhado."}), 404
+            try:
+                content, filename = detailed_report(payload, day, source)
+            except ValueError as error:
+                return jsonify({"error": str(error)}), 400
+            return send_file(content, as_attachment=True, download_name=filename,
+                             mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         if HISTORY.enabled:
             year = request.args.get("ano", type=int)
             month = request.args.get("mes", type=int)
