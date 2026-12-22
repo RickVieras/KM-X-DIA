@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import logging
+from time import monotonic
 from uuid import uuid4
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +14,7 @@ import requests
 TABLE = "relatorios_mensais"
 BUCKET = "relatorios-km"
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+LOGGER = logging.getLogger(__name__)
 
 
 class SupabaseHistory:
@@ -54,9 +57,46 @@ class SupabaseHistory:
             upload = requests.post(f"{self.url}/storage/v1/object/{BUCKET}/{quote(storage_path, safe='/')}", headers=self.headers(**{"Content-Type":XLSX_MIME,"x-upsert":"true"}), data=handle, timeout=90)
         self.check(upload)
         record = {"ano":year,"mes":month,"nome_arquivo":filename,"caminho_arquivo":storage_path,"dados_dashboard":payload,"atualizado_em":datetime.now(timezone.utc).isoformat()}
-        response = requests.post(f"{self.url}/rest/v1/{TABLE}", headers=self.headers(**{"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=representation"}), params={"on_conflict":"ano,mes"}, data=json.dumps(record,ensure_ascii=False), timeout=30)
+        # Keep the full dashboard in storage, but do not ask PostgreSQL to
+        # serialize it again in the write response. Preserve server timestamps.
+        body = json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        started = monotonic()
+        response = requests.post(
+            f"{self.url}/rest/v1/{TABLE}",
+            headers=self.headers(**{
+                "Content-Type": "application/json; charset=utf-8",
+                "Prefer": "resolution=merge-duplicates,return=representation",
+            }),
+            params={
+                "on_conflict": "ano,mes",
+                "select": "ano,mes,nome_arquivo,caminho_arquivo,atualizado_em",
+            },
+            data=body,
+            timeout=30,
+        )
+        LOGGER.info("KM histórico %04d-%02d: bytes=%d duração=%.2fs status=%s",
+                    year, month, len(body), monotonic() - started, response.status_code)
+        if not response.ok:
+            try:
+                detail = response.json()
+            except ValueError:
+                detail = {}
+            if isinstance(detail, dict) and detail.get("code") == "57014":
+                LOGGER.error("KM histórico: timeout PostgreSQL 57014; período=%04d-%02d bytes=%d duração=%.2fs",
+                             year, month, len(body), monotonic() - started)
+                raise RuntimeError(
+                    "O Supabase cancelou a gravação do histórico por exceder o tempo "
+                    "permitido (57014). A atualização não foi confirmada. "
+                    "Verifique os logs do Postgres no Supabase para identificar "
+                    "demora na consulta ou bloqueios."
+                )
         rows = self.check(response).json()
-        return rows[0] if rows else record
+        if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+            raise RuntimeError("Resposta inesperada do Supabase: gravação sem confirmação do registro.")
+        saved = rows[0]
+        if (saved.get("ano"), saved.get("mes")) != (year, month) or not saved.get("atualizado_em"):
+            raise RuntimeError("Resposta inesperada do Supabase: confirmação de período inválida.")
+        return {**record, **saved}
 
     def download(self, storage_path: str) -> bytes:
         response = requests.get(f"{self.url}/storage/v1/object/authenticated/{BUCKET}/{quote(storage_path, safe='/')}", headers=self.headers(), timeout=90)
@@ -81,3 +121,47 @@ class SupabaseHistory:
                 "uploaded_at": datetime.now(timezone.utc).isoformat(),
                 "size_bytes": Path(local_file).stat().st_size,
                 "data_inicial": start.isoformat(), "data_final": end.isoformat()}
+
+    def delete_objects(self, paths):
+        paths = sorted(set(paths))
+        for offset in range(0, len(paths), 100):
+            response = requests.delete(f"{self.url}/storage/v1/object/{BUCKET}",
+                headers=self.headers(**{"Content-Type": "application/json"}),
+                json={"prefixes": paths[offset:offset+100]}, timeout=90)
+            self.check(response)
+
+    def delete_month_record(self, year, month):
+        response = requests.delete(f"{self.url}/rest/v1/{TABLE}", headers=self.headers(),
+            params={"ano": f"eq.{year}", "mes": f"eq.{month}"}, timeout=30)
+        self.check(response)
+
+    def list_month_objects(self, year, month):
+        roots = [f"originais/{year}/{month:02d}", f"{year}/{month:02d}"]
+        files = []
+        pending = list(roots)
+        visited = set()
+        while pending:
+            prefix = pending.pop()
+            if prefix in visited:
+                continue
+            visited.add(prefix)
+            offset = 0
+            while True:
+                response = requests.post(f"{self.url}/storage/v1/object/list/{BUCKET}",
+                    headers=self.headers(**{"Content-Type": "application/json"}),
+                    json={"prefix": prefix, "limit": 100, "offset": offset,
+                          "sortBy": {"column": "name", "order": "asc"}}, timeout=30)
+                rows = self.check(response).json()
+                for item in rows:
+                    name = item.get("name", "")
+                    if not name or "/" in name or name in {".", ".."}:
+                        raise ValueError("Nome inesperado na listagem de arquivos.")
+                    path = prefix + "/" + name
+                    if item.get("id") is None and item.get("metadata") is None:
+                        pending.append(path)
+                    else:
+                        files.append(path)
+                if len(rows) < 100:
+                    break
+                offset += len(rows)
+        return files
