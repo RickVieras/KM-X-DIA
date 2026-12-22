@@ -19,6 +19,8 @@ main{max-width:1440px;padding:20px 16px}.grid{gap:14px}.grid>.panel{padding:13px
 <body><main>
 <header><div><p class="sub">PLANEJAMENTO OPERACIONAL</p><h1>Painel KM x Dia</h1><p class="sub">Quilometragem programada, não realizada e eficiência por linha.</p></div><div class="actions">
   <label class="date-field">DATA INICIAL<input id="startDate" type="date"></label><label class="date-field">DATA FINAL<input id="endDate" type="date"></label>
+  <label style="display:flex;align-items:center;gap:6px"><input id="detailedDownload" type="checkbox" onchange="configureDetailedDownload()"> Resumo detalhado</label>
+  <span id="detailedOptions" hidden><label>Dia <select id="downloadDay" aria-label="Dia do resumo detalhado" onchange="configureDownloadSources()"></select></label> <label>Planilha de referência <select id="downloadSource" aria-label="Planilha de referência"></select></label></span>
   <a id="downloadLink" class="secondary" href="/baixar-planilha">Baixar planilha</a><button id="adminToggle" class="secondary admin-toggle" onclick="toggleAdmin()">🔒 Administração</button>
 </div></header>
 <section id="adminPanel" class="panel admin-panel" hidden>
@@ -57,7 +59,7 @@ companyFilters.replaceChildren(...base.map(x=>{const button=document.createEleme
 function selecionarEmpresa(nome){empresaAtiva=nome;atualizarPainel()}function selecionarDia(data){diaAtivo=data&&diaAtivo===data?'':data;atualizarPainel();if(diaAtivo)requestAnimationFrame(()=>document.getElementById('lineChanges')?.scrollIntoView({behavior:'smooth',block:'center'}))}
 const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 async function carregarPeriodos(preferido=''){try{const r=await fetch('/api/periodos'),d=await r.json();if(!r.ok)throw new Error(d.error||'Falha ao listar os meses.');const rows=d.periodos||[];periodSelect.innerHTML=rows.map(x=>{const value=x.ano+'-'+String(x.mes).padStart(2,'0');return '<option value="'+value+'">'+meses[x.mes-1]+'/'+x.ano+'</option>'}).join('');periodoAtivo=preferido&&rows.some(x=>x.ano+'-'+String(x.mes).padStart(2,'0')===preferido)?preferido:(rows[0]?rows[0].ano+'-'+String(rows[0].mes).padStart(2,'0'):'');periodSelect.value=periodoAtivo;await carregar()}catch(e){setStatus('Não foi possível carregar o histórico: '+e.message,'error')}}
-async function carregar(){try{const query=periodoAtivo?('?ano='+periodoAtivo.slice(0,4)+'&mes='+Number(periodoAtivo.slice(5))):'';const r=await fetch('/api/dashboard'+query,{headers:adminToken?{'X-Admin-Token':adminToken}:{}}),d=await r.json();if(!r.ok)throw new Error(d.error||'Falha ao carregar o painel.');if(!d.ready){monthlyDashboard=null;dashboard=null;$('originalFiles').innerHTML='';cardsEl.innerHTML='';empresasEl.innerHTML='';diasEl.innerHTML='';linhasEl.innerHTML='';setStatus(d.message||'Ainda não há dados processados.');return}monthlyDashboard=d;setupSources();dashboard=Object.values(fontes())[0];downloadLink.href='/baixar-planilha'+query;atualizarPainel()}catch(e){setStatus('Não foi possível carregar o painel: '+e.message,'error')}}
+async function carregar(){try{const query=periodoAtivo?('?ano='+periodoAtivo.slice(0,4)+'&mes='+Number(periodoAtivo.slice(5))):'';const r=await fetch('/api/dashboard'+query,{headers:adminToken?{'X-Admin-Token':adminToken}:{}}),d=await r.json();if(!r.ok)throw new Error(d.error||'Falha ao carregar o painel.');if(!d.ready){monthlyDashboard=null;dashboard=null;configureDetailedDownload();$('originalFiles').innerHTML='';cardsEl.innerHTML='';empresasEl.innerHTML='';diasEl.innerHTML='';linhasEl.innerHTML='';setStatus(d.message||'Ainda não há dados processados.');return}monthlyDashboard=d;setupSources();dashboard=Object.values(fontes())[0];downloadLink.href='/baixar-planilha'+query;configureDetailedDownload();atualizarPainel()}catch(e){setStatus('Não foi possível carregar o painel: '+e.message,'error')}}
 function periodoEscolhido(){if(!startDate.value||!endDate.value){setStatus('Escolha a data inicial e a data final antes de enviar.','error');return null}if(startDate.value>endDate.value){setStatus('A data inicial não pode ser maior que a data final.','error');return null}return {data_inicial:startDate.value,data_final:endDate.value}}
 function arquivoValido(file){return file&&['xlsx','xlsm'].includes(file.name.split('.').pop().toLowerCase())}function atualizarNome(input,target,fallback){$(target).textContent=input.files[0]?input.files[0].name:fallback}
 async function enviarProgramado(){if(!exigirAdmin())return;const file=programmedInput.files[0],periodo=periodoEscolhido();if(!periodo)return;if(!arquivoValido(file)){setStatus('Selecione a planilha PROGRAMADO em .xlsx ou .xlsm.','error');return}const form=new FormData();form.append('modo','programado');form.append('planilha',file);form.append('data_inicial',periodo.data_inicial);form.append('data_final',periodo.data_final);await processar({body:form})}
@@ -151,4 +153,44 @@ async function originalAction(source,action){if(originalBusy||!periodoAtivo||!mo
 $('quilometragemInput').addEventListener('change',()=>atualizarNome($('quilometragemInput'),'quilometragemName','Nenhum arquivo'));
 
 programmedInput.addEventListener('change',()=>atualizarNome(programmedInput,'programmedName','Nenhum arquivo'));nonOperatedInput.addEventListener('change',()=>atualizarNome(nonOperatedInput,'nonOperatedName','Opcional'));periodSelect.addEventListener('change',()=>{periodoAtivo=periodSelect.value;empresaAtiva='';diaAtivo='';carregar()});carregarPeriodos();
+
+function downloadDates(source){return Array.from(new Set((source?.line_daily||source?.daily||[]).map(row=>row.data))).sort()}
+function configureDetailedDownload(){
+ const enabled=$('detailedDownload').checked;
+ $('detailedOptions').hidden=!enabled;
+ const old=$('downloadDay').value;
+ const sources=monthlyDashboard?fontes():{};
+ const dates=Array.from(new Set(Object.values(sources).flatMap(downloadDates))).sort();
+ $('downloadDay').replaceChildren(new Option('Escolha o dia',''),...dates.map(day=>new Option(day.split('-').reverse().join('/'),day)));
+ $('downloadDay').value=dates.includes(old)?old:(dates.includes(diaAtivo)?diaAtivo:'');
+ configureDownloadSources();
+}
+function configureDownloadSources(){
+ const selected=$('downloadSource').value,day=$('downloadDay').value;
+ const available=Object.entries(monthlyDashboard?fontes():{}).filter(([key,source])=>['custo_variavel','quilometragem'].includes(key)&&day&&downloadDates(source).includes(day));
+ $('downloadSource').replaceChildren(new Option('Escolha a referência',''),...available.map(([key])=>new Option(sourceLabels[key],key)));
+ $('downloadSource').disabled=!day||!available.length;
+ if(available.some(([key])=>key===selected))$('downloadSource').value=selected;
+}
+let detailedDownloadBusy=false;
+downloadLink.addEventListener('click',async event=>{
+ if(!$('detailedDownload').checked)return;
+ event.preventDefault();
+ if(detailedDownloadBusy)return;
+ const day=$('downloadDay').value,source=$('downloadSource').value;
+ if(!day||!source){setStatus('Escolha o dia e depois a planilha de referência.','error');return}
+ const params=new URLSearchParams({resumo:'detalhado',dia:day,fonte:source,ano:day.slice(0,4),mes:Number(day.slice(5,7))});
+ detailedDownloadBusy=true;downloadLink.setAttribute('aria-busy','true');
+ setStatus('Gerando resumo detalhado...');
+ try{
+  const response=await fetch('/baixar-planilha?'+params);
+  if(!response.ok){const error=await readJson(response);throw new Error(error.error||'Não foi possível gerar o resumo detalhado.')}
+  const blob=await response.blob(),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+  anchor.href=url;anchor.download='Resumo detalhado '+day.split('-').reverse().join('-')+' - '+sourceLabels[source]+'.xlsx';
+  document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setStatus('Resumo detalhado baixado.','success');
+ }catch(error){setStatus(error.message,'error')}
+ finally{detailedDownloadBusy=false;downloadLink.removeAttribute('aria-busy')}
+});
+
 </script></body></html>
