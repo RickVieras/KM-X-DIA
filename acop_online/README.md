@@ -1,26 +1,27 @@
-# Custo Variável 1.2
+# Custo Variável 1.2 no Painel KM
 
-O módulo funciona no serviço Flask existente e reutiliza km_processor.py e detailed_report.py do painel. A tela de programação exige autenticação e mantém as propostas fora da versão aprovada. A visão privada do Painel KM consulta apenas o Custo aprovado. O histórico público e o bucket do Painel KM permanecem separados.
+O serviço continua usando a raiz do repositório e os mesmos comandos do Painel KM. O arquivo principal de dependências inclui os pacotes do Custo. A aplicação privada tem sessão própria e atende apenas a rota `/custo` e suas subrotas.
 
-## Preparação
+## Testes antes de publicar
 
-- Use a pasta que contém app.py, requirements.txt e acop_online. Teste em uma ramificação separada. Não envie planilhas, pastas de dados ou arquivos de credenciais.
-- Em um ambiente virtual, instale as dependências e rode os testes.
+Use Python 3.11 ou superior em um ambiente virtual na raiz do repositório. Os testes usam dados fictícios, SQLite temporário e respostas simuladas do Supabase.
 
-      python -m pip install -r requirements.txt -r acop_online/requirements.txt
-      python -m unittest acop_online.test_custo -v
-      python -m gunicorn --check-config acop_online.entry:app
+```sh
+pip install -r requirements.txt
+python -m pip check
+python -m unittest acop_online.test_custo -v
+gunicorn --check-config app:app
+```
 
-- No projeto Supabase usado pelo painel, confira o backup e a existência de public.custo_meses. Se for uma instalação nova, aplique acop_online/custo.sql no editor SQL. Se a tabela existir, compare estrutura e permissões antes de aplicar qualquer alteração. O banco recebe uma linha por competência com controle de versão e dados compactados. O anexo original não é salvo nesse módulo.
-- Preserve no servidor ADMIN_TOKEN, SUPABASE_URL e SUPABASE_SECRET_KEY. Crie CUSTO_SESSION_SECRET com um segredo aleatório exclusivo de pelo menos 32 caracteres e mantenha CUSTO_LOCAL ausente. Defina CUSTO_ATIVO=1 somente após preparar o banco e a configuração. Não coloque valores secretos no Git.
-- No serviço Render que usa o painel, preserve as opções atuais de inicialização. Para a estrutura deste repositório, acrescente o segundo arquivo de dependências ao comando de instalação e troque app:app por acop_online.entry:app no comando de inicialização.
+A publicação automática acompanha a ramificação principal. Atualizar a ramificação de teste não ativa o módulo no serviço em produção.
 
-      pip install -r requirements.txt -r acop_online/requirements.txt
-      gunicorn acop_online.entry:app --timeout 180
+## Ativação no Render após autorização
 
-## Conferência e retorno
+1. Mantenha os comandos de instalação `pip install -r requirements.txt` e de inicialização `gunicorn app:app`. Para a primeira publicação, deixe `CUSTO_ATIVO` ausente ou igual a `0`. Verifique a página inicial, o histórico e os downloads do painel.
+2. Confira se a tabela `public.custo_meses` já existe. Só execute `acop_online/custo.sql` em uma instalação nova. A tabela usa uma linha por competência com dados compactados, revisão e indicador de aprovação. Não grava os anexos originais. O histórico público e seu armazenamento continuam separados.
+3. Preserve `ADMIN_TOKEN`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e as demais configurações do painel. Gere no servidor um segredo aleatório exclusivo com pelo menos 32 caracteres para `CUSTO_SESSION_SECRET`. Deixe `CUSTO_LOCAL` ausente. Nunca coloque senhas ou chaves no Git.
+4. Para ativar, defina `CUSTO_ATIVO=1` e aplique a configuração com uma nova implantação. Se faltar configuração, o botão ficará oculto e a rota privada retornará HTTP 503. Com o módulo desligado, a rota retorna HTTP 404.
+5. Em HTTPS, entre em `/custo/` com seu nome e a senha administrativa. O nome é declarado pelo responsável. A versão atual pressupõe um único aprovador. Depois de entrar, consulte `/custo/verificar` para verificar a conexão de leitura sem gravar registros. Esse teste não verifica escrita.
+6. Valide a importação, a recusa e a aprovação com dados de teste em ambiente isolado. Uma proposta pendente não muda o painel de aprovados. Os downloads do Custo usam a rota privada. A importação aprovada substitui a competência inteira. Guarde uma cópia antes de substituir o mês. O histórico de decisões do programa local não é transferido.
 
-1. Confira a página inicial e os downloads do Painel KM. Em HTTPS, abra /custo/ com a senha administrativa do servidor. O nome é declarado pelo responsável. Essa versão pressupõe um único aprovador. Não compartilhe o acesso administrativo.
-2. Depois do login, /custo/verificar consulta a estrutura da tabela sem gravar dados. Teste importação, recusa, aprovação e exportação em um ambiente de teste. Confirme que as decisões persistem depois de reiniciar.
-3. Exporte o mês completo do programa local para importar no serviço. A importação aprovada substitui a competência inteira. Guarde uma cópia antes de substituir uma versão vigente. O histórico local de decisões não é transferido.
-4. Para desativar o módulo, defina CUSTO_ATIVO=0 e reinicie. Para desfazer a integração, retome os comandos e a versão anteriores do serviço. Preserve a tabela e seus dados.
+Para desativar o Custo, defina `CUSTO_ATIVO=0` e aplique a configuração. Se necessário, restaure a versão anterior do serviço. Preserve a tabela e seus dados.

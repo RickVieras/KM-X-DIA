@@ -11,8 +11,8 @@ class Conflict(Exception):
 
 class Store:
     def __init__(self):
-        self.url = os.getenv("SUPABASE_URL", "").rstrip("/")
-        self.key = os.getenv("SUPABASE_SECRET_KEY", "")
+        self.url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+        self.key = os.getenv("SUPABASE_SECRET_KEY", "").strip()
         self.local = os.getenv("CUSTO_LOCAL") == "1"
         self.db = Path(os.getenv("CUSTO_SQLITE", "data/custo.sqlite3"))
         if self.local:
@@ -39,7 +39,8 @@ class Store:
         )
         if res.status_code == 409:
             raise Conflict()
-        res.raise_for_status()
+        if not 200 <= res.status_code < 300:
+            raise RuntimeError("Resposta inesperada do banco de dados.")
         return res.json()
 
     def months(self, approved=False):

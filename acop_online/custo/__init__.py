@@ -115,8 +115,10 @@ def install(app):
     @bp.get("/verificar")
     def verify_database():
         if not store.local:
-            store.call("GET", {"select":"mes,rev,aprovado,corpo", "limit":"0"})
-        return {"ok":True,"banco":"local" if store.local else "supabase"}
+            result = store.call("GET", {"select": "mes,rev,aprovado,corpo", "limit": "0"})
+            if result != []:
+                raise RuntimeError("Resposta inesperada ao verificar a tabela.")
+        return {"ok": True, "banco": "local" if store.local else "supabase"}
 
     @bp.get("/state")
     def current():

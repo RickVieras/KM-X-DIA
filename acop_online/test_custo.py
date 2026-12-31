@@ -207,37 +207,162 @@ class Custo(unittest.TestCase):
         self.assertTrue(self.state()["data"])
 
 
-
 class IntegracaoPainel(unittest.TestCase):
-    def test_rotas_e_ativacao(self):
-        from werkzeug.test import Client
-        from werkzeug.wrappers import Response
-        from acop_online import entry
+    """Exercita o app real com banco e histórico simulados, sem rede."""
 
-        client = Client(entry.app, Response)
-        with patch.object(entry, "privado", None), patch.object(entry, "ativo", False):
-            self.assertEqual(client.get("/custo/").status_code, 404)
-            base = client.get("/")
-            self.assertEqual(base.status_code, 200)
-            self.assertNotIn(b'href="/custo/"', base.data)
-        with patch.object(entry, "privado", None), patch.object(entry, "ativo", True):
-            self.assertEqual(client.get("/custo/").status_code, 503)
-            self.assertEqual(client.get("/").status_code, 200)
-        with patch.dict(os.environ, {
-            "CUSTO_ATIVO": "1", "CUSTO_LOCAL": "0",
-            "ADMIN_TOKEN": "teste", "CUSTO_SESSION_SECRET": "x"*40,
-            "SUPABASE_URL": "https://example.invalid", "SUPABASE_SECRET_KEY": "fake",
-        }, clear=True):
-            self.assertTrue(entry.configurado())
-            with patch.object(entry, "privado", entry.create_app()):
-                self.assertIn(b'href="/custo/"', client.get("/").data)
-                with client.get("/custo/") as page:
-                    self.assertEqual(page.status_code, 200)
-                for path in ("state", "api/periodos", "api/dashboard", "excel", "verificar"):
-                    self.assertEqual(client.get("/custo/"+path).status_code, 401)
-                self.assertEqual(client.get("/custo/painel").status_code, 302)
-            os.environ["CUSTO_LOCAL"] = "1"
-            self.assertFalse(entry.configurado())
+    def setUp(self):
+        self.env = patch.dict(os.environ, {
+            "CUSTO_ATIVO": "1",
+            "ADMIN_TOKEN": "teste",
+            "CUSTO_SESSION_SECRET": "x" * 40,
+            "SUPABASE_URL": "https://example.invalid",
+            "SUPABASE_SECRET_KEY": "sb_secret_example",
+        }, clear=True)
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.remote = self.enterContext(patch("acop_online.custo.store.requests.request"))
+        self.remote.return_value = Mock(status_code=200)
+        self.remote.return_value.json.return_value = []
+
+    def iniciar(self):
+        from runpy import run_module
+        modulo = run_module("app", run_name="app")
+        self.historico = modulo["HISTORY"]
+        self.cliente = modulo["app"].test_client()
+        return self.cliente
+
+    def entrar(self):
+        resposta = self.cliente.post(
+            "/custo/login", headers={"X-Custo": "1"},
+            json={"user": "Operação", "password": "teste"},
+            base_url="https://localhost",
+        )
+        self.assertEqual(resposta.status_code, 200)
+        for atributo in ("Path=/custo", "HttpOnly", "Secure", "SameSite=Lax"):
+            self.assertIn(atributo, resposta.headers["Set-Cookie"])
+
+    def checar_painel(self, status):
+        c = self.iniciar()
+        base = c.get("/")
+        self.assertEqual(base.status_code, 200)
+        self.assertNotIn(b'href="/custo/"', base.data)
+        self.assertIn(b'href="/baixar-planilha"', base.data)
+        for path in ("/custo", "/custo/", "/custo/state"):
+            self.assertEqual(c.get(path).status_code, status)
+        self.remote.assert_not_called()
+        return base.data
+
+    def test_desativado_por_padrao(self):
+        del os.environ["CUSTO_ATIVO"]
+        original = self.checar_painel(404)
+        os.environ["CUSTO_ATIVO"] = "0"
+        self.assertEqual(self.checar_painel(404), original)
+
+    def test_configuracao_incompleta(self):
+        for key, valor in [
+            ("CUSTO_LOCAL", "1"), ("CUSTO_SESSION_SECRET", "curto"),
+            ("SUPABASE_SECRET_KEY", ""), ("ADMIN_TOKEN", " "),
+            ("SUPABASE_URL", "http://example.invalid"),
+            ("ADMIN_TOKEN", os.environ["CUSTO_SESSION_SECRET"]),
+        ]:
+            with self.subTest(key=key), patch.dict(os.environ, {key: valor}):
+                with self.assertLogs("app", level="WARNING"):
+                    self.checar_painel(503)
+
+    def test_falha_na_inicializacao_isolada(self):
+        with patch("acop_online.create_app", side_effect=ImportError("simulado")):
+            with self.assertLogs("app", level="ERROR"):
+                self.checar_painel(503)
+
+    def test_rotas_e_ativacao(self):
+        c = self.iniciar()
+        self.assertEqual(c.get("/").data.count(b'href="/custo/"'), 1)
+        self.assertEqual(c.get("/custos").status_code, 404)
+        with c.get("/custo/") as tela:
+            self.assertEqual(tela.status_code, 200)
+            self.assertEqual(tela.headers["Cache-Control"], "no-store")
+        for path in ("state", "api/periodos", "api/dashboard", "excel",
+                     "verificar", "baixar-planilha"):
+            self.assertEqual(c.get("/custo/" + path).status_code, 401)
+        self.assertEqual(c.get("/custo/painel").status_code, 302)
+        self.remote.assert_not_called()
+        self.entrar()
+        self.assertEqual(c.get("/custo/verificar").json, {"ok": True, "banco": "supabase"})
+        self.remote.assert_called_once()
+        chamada = self.remote.call_args
+        self.assertEqual(chamada.args, ("GET", "https://example.invalid/rest/v1/custo_meses"))
+        self.assertEqual(chamada.kwargs["params"]["limit"], "0")
+        self.assertFalse(chamada.kwargs["allow_redirects"])
+        self.assertNotIn("Authorization", chamada.kwargs["headers"])
+        self.assertEqual(c.post("/api/admin/autenticar").status_code, 401)
+
+    def test_historico_e_download_separados(self):
+        c = self.iniciar()
+        self.entrar()
+        with patch.object(self.historico, "list_periods", return_value=[{"mes": 11}]):
+            self.assertEqual(c.get("/api/periodos").json["periodos"], [{"mes": 11}])
+            self.assertEqual(c.get("/custo/api/periodos").json["periodos"], [])
+        self.assertEqual(self.remote.call_args.kwargs["params"]["aprovado"], "eq.true")
+        with patch.object(self.historico, "latest", return_value={
+            "ano": 2026, "mes": 11, "caminho_arquivo": "simulado.xlsx",
+        }), patch.object(self.historico, "download", return_value=b"publico") as download:
+            self.assertEqual(c.get("/baixar-planilha").data, b"publico")
+            self.assertEqual(c.get("/custo/baixar-planilha?ano=2026&mes=11").status_code, 400)
+            download.assert_called_once_with("simulado.xlsx")
+        privado = c.get("/custo/painel")
+        self.assertIn(b"Custo aprovado", privado.data)
+        self.assertNotIn(b'href="/baixar-planilha"', privado.data)
+        self.assertNotIn(b"/api/excluir", privado.data)
+        self.assertNotIn(b"/api/atualizar", privado.data)
+        self.assertNotIn(b"Custo aprovado", c.get("/").data)
+
+    def test_aprovacao_persiste_apos_reinicio(self):
+        registros = {}
+
+        def banco(method, url, *, params, json, **kwargs):
+            self.assertEqual(url, "https://example.invalid/rest/v1/custo_meses")
+            if method == "POST":
+                registros[json["mes"]] = json.copy()
+            elif method == "PATCH":
+                self.assertEqual(params["rev"], "eq." + str(registros[MONTH]["rev"]))
+                registros[MONTH].update(json)
+            else:
+                self.assertEqual(method, "GET")
+            linhas = [r for r in registros.values()
+                      if "aprovado" not in params or r["aprovado"]]
+            resultado = Mock(status_code=200)
+            resultado.json.return_value = linhas
+            return resultado
+
+        self.remote.side_effect = banco
+        c = self.iniciar()
+        self.entrar()
+        h = {"X-Custo": "1"}
+        res = c.post("/custo/import", headers=h, data={"file": (example(), "custo.xlsx")})
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(registros[MONTH]["aprovado"])
+        self.assertEqual(c.get("/custo/api/periodos").json["periodos"], [])
+        res = c.post("/custo/decision", headers=h, json=dict(month=MONTH, rev=1, approve=True))
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(registros[MONTH]["aprovado"])
+        c = self.iniciar()
+        self.assertEqual(c.get("/custo/state").status_code, 401)
+        self.entrar()
+        self.assertEqual(c.get("/custo/state").json["data"]["daily"][0]["t"], 18)
+        self.assertTrue(c.get("/custo/api/dashboard?ano=2026&mes=12").json["ready"])
+        buf = c.get("/custo/excel?mes=2026-12")
+        self.assertEqual(parse(BytesIO(buf.data))[0], MONTH)
+
+    def test_indisponibilidade_do_banco(self):
+        c = self.iniciar()
+        self.entrar()
+        for code in (302, 403, 500):
+            self.remote.return_value.status_code = code
+            with self.assertLogs("acop_online", level="ERROR"):
+                resposta = c.get("/custo/verificar")
+            self.assertEqual(resposta.status_code, 503)
+            self.assertNotIn(b"sb_secret_example", resposta.data)
+            self.assertEqual(c.get("/").status_code, 200)
 
 
 if __name__ == "__main__":

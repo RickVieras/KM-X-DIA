@@ -7,7 +7,7 @@ create table if not exists public.custo_meses (
   corpo text not null
 );
 alter table public.custo_meses enable row level security;
-revoke all on public.custo_meses from public, anon, authenticated;
+revoke all on public.custo_meses from public, anon, authenticated, service_role;
 grant select, insert, update on public.custo_meses to service_role;
 notify pgrst, 'reload schema';
 commit;
