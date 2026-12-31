@@ -5,7 +5,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from collections import deque
 from time import monotonic
-from threading import Lock
+from threading import Lock, Thread
+import logging
 from tempfile import TemporaryDirectory
 from io import BytesIO
 from flask import Blueprint, session, request, send_file, render_template, redirect
@@ -112,13 +113,25 @@ def install(app):
         period(m)
         return store.get(m)
 
-    @bp.get("/verificar")
-    def verify_database():
+    def check_table():
         if not store.local:
             result = store.call("GET", {"select": "mes,rev,aprovado,corpo", "limit": "0"})
             if result != []:
                 raise RuntimeError("Resposta inesperada ao verificar a tabela.")
+
+    @bp.get("/verificar")
+    def verify_database():
+        check_table()
         return {"ok": True, "banco": "local" if store.local else "supabase"}
+
+    def check_at_boot():
+        log = logging.getLogger("gunicorn.error")
+        try:
+            check_table()
+        except Exception as error:
+            log.warning("ACOP custo_meses leitura falhou (%s)", type(error).__name__)
+        else:
+            log.info("ACOP custo_meses leitura OK (limit=0)")
 
     @bp.get("/state")
     def current():
@@ -287,3 +300,6 @@ def install(app):
         return send_file(buf, download_name=name, as_attachment=True)
 
     app.register_blueprint(bp)
+    # A verificação não bloqueia o painel e nunca registra segredos nem dados.
+    if not store.local and os.getenv("RENDER"):
+        Thread(target=check_at_boot, name="custo-leitura", daemon=True).start()

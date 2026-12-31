@@ -353,6 +353,26 @@ class IntegracaoPainel(unittest.TestCase):
         buf = c.get("/custo/excel?mes=2026-12")
         self.assertEqual(parse(BytesIO(buf.data))[0], MONTH)
 
+    def test_verificacao_render_somente_leitura(self):
+        with patch.dict(os.environ, {"RENDER": "true"}), patch(
+            "acop_online.custo.Thread"
+        ) as thread:
+            c = self.iniciar()
+            thread.return_value.start.assert_called_once()
+            probe = thread.call_args.kwargs["target"]
+            with self.assertLogs("gunicorn.error", level="INFO") as log:
+                probe()
+            self.assertIn("leitura OK", log.output[0])
+            self.remote.assert_called_once()
+            self.assertEqual(self.remote.call_args.args[0], "GET")
+            self.assertEqual(self.remote.call_args.kwargs["params"]["limit"], "0")
+            self.remote.side_effect = RuntimeError("dado confidencial")
+            with self.assertLogs("gunicorn.error", level="WARNING") as log:
+                probe()
+            self.assertNotIn("dado confidencial", log.output[0])
+            self.assertEqual(c.get("/").status_code, 200)
+            self.assertEqual(c.get("/custo/verificar").status_code, 401)
+
     def test_indisponibilidade_do_banco(self):
         c = self.iniciar()
         self.entrar()
