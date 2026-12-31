@@ -1,0 +1,2 @@
+defusedxml>=0.7,<1
+XlsxWriter>=3.2,<4

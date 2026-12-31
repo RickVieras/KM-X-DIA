@@ -1,0 +1,165 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ACOP • Custo variável</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#152f49;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d9e2e9;border-radius:8px;padding:10px 14px;min-height:40px}button,select{cursor:pointer}button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover,select:hover{background:#e9f4f5}button:focus-visible,input:focus,select:focus{outline:2px solid #15b3aa;outline-offset:1px}header{background:#102e48;color:white}.wrap{width:min(1320px,94%);margin:auto}.row,nav,.brand,.bar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{justify-content:space-between}.brand{font-size:22px;letter-spacing:1px;font-weight:850}.brand span{font-size:10px;letter-spacing:1.5px;color:#c5d6e6;font-weight:500;border-left:1px solid #587084;padding-left:12px}nav{gap:6px}nav button{font-size:13px;color:#c8d9e5;border:0;background:none;padding:21px 14px;border-radius:0;border-bottom:3px solid transparent}nav button.on,nav button:hover{color:white;background:#193c57;border-color:#43ddc2}nav small{background:#fbc570;color:#503205;border-radius:5px;padding:1px 6px}.demo,.tag{font-size:12px;color:#126b68;background:#daf5ef;border-radius:6px;padding:4px 9px;font-weight:600}.demo{background:#244864;color:#bbf7ef}main{padding:24px 0}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.45px}p,small,.sub{color:#597086;font-size:13px}button.primary{background:#096b69;color:white;border-color:#096b69}button.primary:hover{background:#075452}svg{flex:none;vertical-align:middle}.days,.kpis{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(7,1fr)}.days{gap:6px;background:white;border:1px solid #dce5ee;padding:7px;border-radius:12px}.days button{border:0;background:none;display:flex;gap:6px;padding:9px 5px;font-size:13px}.days button:hover{background:#f2f7f8}.days span{font-size:12px;color:#63758a;font-weight:500}.days b{font-size:15px}.days .on{background:#173e5d!important;color:white}.days .on span{color:#d1e9f5}.days i{height:7px;width:7px;border-radius:50%;background:#0ab597}.days .sat{background:#649cff}.days .sun{background:#f48c70}.kpis{grid-template-columns:repeat(4,1fr)}article,section,.proposal{background:white;border:1px solid #dce5ed;border-radius:12px;box-shadow:0 2px 3px #12334c03;overflow:hidden}article{padding:17px 20px}article strong{display:block;font-size:clamp(22px,2.1vw,30px);letter-spacing:-1px;margin:6px 0 1px}article .row{font-size:13px;color:#435c72;font-weight:600;gap:9px}article .row svg{color:#087a76}article:last-child{background:#123955;color:white}article:last-child .row,article:last-child p{color:#d2e4ed}article:last-child svg{color:#54dfc8!important}.pad{padding:18px 20px}.actions{gap:8px}.actions>*{font-size:13px}.search{position:relative}.search svg{position:absolute;left:12px;top:12px;color:#7990a4}.search input{padding-left:38px;width:205px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}.scroll{overflow:auto;max-height:53vh}th{background:#eaf0f5;color:#486177;font-size:12px;font-weight:600;position:sticky;top:0;z-index:1}th,td{padding:12px 16px;border-bottom:1px solid #e6edf3}td{padding-block:11px}.left{text-align:left}tr:hover td{background:#f1f9f8}.line{background:#eaf2f9;color:#204e72;padding:4px 8px;border-radius:5px;font-weight:750;font-size:13px}.link{min-height:0;padding:4px;background:transparent;color:#08746f;border:none;font-size:13px}.cat{color:#526b7c}.foot{padding:14px 18px;font-size:12px;color:#567082;border-top:1px solid #e4ebf1}.note{margin-top:18px;font-size:12px;color:#526b80}.meter{background:#e5edf2;border-radius:6px;height:9px;width:100%;min-width:120px}.meter div{height:100%;background:#13a093;border-radius:6px}.proposal{padding:20px;margin-top:18px}.proposal h2{margin:10px 0}.proposal p{margin-bottom:14px}.proposal .actions{margin-top:14px}.gold{background:#fff1d7;color:#89510c}.empty{padding:45px;text-align:center;color:#576e83}dialog{border:0;border-radius:15px;color:inherit;width:min(500px,94%);padding:24px;box-shadow:0 10px 45px #061c3740}dialog::backdrop{background:#0d243d70}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}label{font-size:12px;font-weight:600;color:#435b73;display:block}label input{width:100%;display:block;margin-top:5px;font-size:15px}dialog p{margin:8px 0}dialog .actions{margin-top:18px;justify-content:flex-end}.notice{background:#e4f6f3;color:#145d59;padding:11px 14px;border-radius:7px;font-size:13px;margin-top:14px}.notice:empty{display:none}#alert{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#123955;color:white;border-radius:10px;padding:14px 20px;z-index:3;box-shadow:0 4px 20px #12395522}#alert:empty{display:none}button:disabled{opacity:.5;cursor:default}
+@media(max-width:980px){header .bar{padding-top:14px;gap:4px}nav{order:3;width:100%}nav button{padding:12px 8px}.kpis{grid-template-columns:1fr 1fr}.days button{flex-direction:column;gap:0}.actions{flex-wrap:wrap}.scroll{max-height:58vh}.days i{display:none}article{padding:13px}.pad{padding:14px}.days span{font-size:11px}}
+@media(max-width:600px){.brand span{display:none}.wrap{width:94%}nav{gap:1px;justify-content:space-between}nav button{font-size:11px;padding:13px 3px;gap:3px}.days{gap:0;padding:4px}.days button{padding:6px 0}.days span{font-size:10px}.kpis{gap:7px}article strong{font-size:20px}article .row,article p{font-size:11px}.kpis article{padding:12px 9px}h1{font-size:24px}.search,.search input,.actions select{width:100%}.pad .actions{width:100%}main{padding:15px 0}.days,.kpis{margin:12px 0}td,th{padding:10px}.proposal{padding:12px}.actions>*{font-size:12px}.demo{font-size:11px}.days b{font-size:14px}}
+
+header .bar{min-height:62px}nav{justify-content:center}a{color:#086c6b;text-decoration:none;font-weight:600}.btn{display:inline-flex;padding:10px 14px;gap:7px;border-radius:8px;border:1px solid #cedce5;background:white;align-items:center}a:hover{text-decoration:underline}.days{grid-template-columns:repeat(7,minmax(0,1fr))}.days small{text-align:center;padding:4px}.days .mix{background:#af75d0}details{margin:10px 0;overflow-wrap:anywhere}summary{cursor:pointer;color:#92600a}li{margin:5px 0}td small{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis}label select{display:block;margin-top:6px;width:100%}.login{max-width:450px;margin:8vh auto;padding:30px}.login label,form>label{margin:16px 0}.error{color:#ac321f;white-space:pre-line}.login button{width:100%}.login h1{margin-bottom:8px}.proposal h2{overflow-wrap:anywhere}.fields>*{min-width:0}nav button{padding-inline:10px}.notice button{margin-left:6px}.tag{white-space:nowrap}#alert{max-width:94%;width:max-content}.brand{gap:9px}header .demo{border:0}#main{margin-top:16px}input[type=file]{font-size:13px}.scroll{max-height:56vh}.proposal{overflow-wrap:anywhere}.days button{min-width:0}.days .on i{outline:1px solid white}
+@media(max-width:660px){nav{justify-content:flex-start;gap:0}nav button{padding-inline:5px}article strong{font-size:clamp(16px,4.9vw,22px)}.days small{font-size:11px}.days button span{font-size:9px}.fields input{padding:8px}.actions{gap:6px}}
+</style>
+<header><div class="wrap bar"><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#40ddbd"/><path d="M7 27L16 9H25L16 27M22 21L26 27H21" fill="none" stroke="#11334d" stroke-width="3.8" stroke-linejoin="round"/></svg>ACOP<span>PLANEJAMENTO<br>OPERACIONAL</span></div><nav id="tabs"></nav><div class="demo">Manaus</div></div></header>
+<main class="wrap" id="root"></main><dialog id="box"></dialog><div id="alert" role="status"></div><script>
+const icons={bus:'M5 17V6Q5 3 9 3H15Q19 3 19 6V17Q19 19 17 19H7Q5 19 5 17M5 12H19M8 15H9M15 15H16M7 19V21M17 19V21M5 7H19',route:'M5 8A3 3 0 1 0 5 2A3 3 0 0 0 5 8M19 22A3 3 0 1 0 19 16A3 3 0 0 0 19 22M8 5H16A3.5 3.5 0 0 1 16 12H8A3.5 3.5 0 0 0 8 19H16',trip:'M3 7H21L17 3M21 17H3L7 21',sum:'M19 4H5L13 12 5 20H19',search:'M10 17A7 7 0 1 0 10 3A7 7 0 0 0 10 17M15 15L21 21',down:'M12 3V15M7 10L12 15 17 10M4 16V21H20V16',edit:'M4 16L16 4 20 8 8 20 3 21ZM13 7L17 11'};
+const icon=k=>'<svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+icons[k]+'"/></svg>';
+const $=id=>document.getElementById(id), root=$('root'),box=$('box'),badge=document.querySelector('.demo')
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const fmt=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})
+const km=x=>fmt(x,2),pad=x=>String(x).padStart(2,'0'),dt=d=>pad(d)+'/'+S.month.slice(5)
+const date=m=>new Date(m+'-01T12:00:00'),nice=m=>date(m).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})
+const types={U:'Útil',S:'Sábado',D:'Domingo',M:'Mista'},fields=['Frota','Viagens','KM por viagem','KM morta por carro','T.U.']
+const stamp=x=>new Date(x).toLocaleString('pt-BR',{timeZone:'America/Manaus',dateStyle:'short',timeStyle:'short'})
+let S,day=0,view=0,co='',query='',timer,busy=false
+function flash(msg){clearTimeout(timer);$('alert').textContent=msg;timer=setTimeout(()=>$('alert').textContent='',5200)}
+async function api(url,body){
+ const opts=body?{method:'POST',headers:{'X-Custo':'1'},body}:{}
+ if(body&&!(body instanceof FormData)){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body)}
+ const res=await fetch('/custo/'+url,opts)
+ if(res.status===401){login();throw Error('Entre para continuar.')}
+ const obj=await res.json()
+ if(res.status===422&&obj.missing&&$('transporta')){
+  const section=$('transporta')
+  section.innerHTML='<div class="notice">Transporta · Informe o total de km por dia útil de cada registro. Use 0 somente se confirmar que não há quilometragem. A proposta ainda passará pela sua aprovação.</div>'+obj.missing.map(r=>'<label>'+esc(r.line)+' · linha '+r.id+' do Excel<br><small>'+esc(r.reason)+'</small><input name="trp_'+r.id+'" placeholder="KM por dia útil" required type="text" inputmode="decimal"></label>').join('')
+  section.querySelector('input').focus()
+ }
+ if(!res.ok)throw Error(obj.error||'Falha no processamento.')
+ return obj
+}
+async function send(e,fn){
+ e.preventDefault();if(busy)return
+ const form=e.target,button=form.querySelector('button.primary'),txt=button.textContent
+ busy=true;button.disabled=true;button.textContent='Processando…'
+ try{await fn(new FormData(form))}
+ catch(err){form.querySelector('.error').textContent=err.message}
+ finally{busy=false;button.disabled=false;button.textContent=txt}
+}
+function login(){
+ S=null;co=query='';view=day=0;box.close();box.innerHTML='';$('tabs').innerHTML='';badge.textContent='Manaus'
+ root.innerHTML=`<section class="login"><p>ACESSO À PROGRAMAÇÃO</p><h1>Custo variável</h1><p>Entre para consultar a quilometragem e revisar alterações nas escalas.</p>
+ <form id="login"><label>Seu nome<input name="user" required minlength="2" maxlength="60" autocomplete="username"></label><label>Senha administrativa<input type="password" name="password" autocomplete="current-password" required></label><p class="error"></p><button class="primary">Entrar</button></form></section>`
+ $('login').onsubmit=e=>send(e,async fd=>{await api('login',Object.fromEntries(fd));await load()})
+}
+async function logout(){await api('logout',{});login()}
+async function load(m='',next=0){
+ const s=await api('state?mes='+encodeURIComponent(m))
+ if(!S||S.month!==s.month){day=0;co=query=''}
+ S=s
+ if(!s.data||day<s.data.start||day>s.data.end)day=s.data?.start||0
+ view=!s.data&&s.pending?2:next
+ draw()
+}
+function go(i){view=i;draw()}
+function draw(){
+ const b=S.data,p=S.pending
+ $('tabs').innerHTML=['Programação','Empresas','Aprovações','Histórico'].map((x,i)=>`<button class="${view===i?'on':''}" onclick="go(${i})">${x}${i===2&&p?'<small>1</small>':''}</button>`).join('')+'<button onclick="logout()">Sair</button>'
+ badge.textContent=S.local?'Teste local':'Supabase'
+ const months=S.months.length?`<select aria-label="Competência" onchange="load(this.value)">${S.months.map(m=>`<option value="${m}" ${m===S.month?'selected':''}>${nice(m)}</option>`).join('')}</select>`:''
+ root.innerHTML=`<div class="bar"><div><h1>${['Custo variável','Resumo por empresa','Aprovações','Histórico de alterações'][view]}</h1><p>${b?'Vigência de '+dt(b.start)+' a '+dt(b.end)+' · Aprovada em '+stamp(b.approved):'Sem programação aprovada nesta competência'} </p></div>
+ <div class="actions">${months}<button onclick="upload()">Importar Excel</button>${b?'<button class="primary" onclick="download()">'+icon('down')+' Exportar Excel</button>':''}</div></div>
+ ${p&&view!==2?'<div class="notice">Há uma proposta aguardando sua decisão. <button class="link" onclick="go(2)">Revisar proposta →</button></div>':''}
+ <div id="main"></div><div class="bar note"><span>${esc(S.user)} · Horário de Manaus · ${S.local?'Banco local':'Supabase'} </span><div class="actions">${b?'<a href="/custo/painel?mes='+S.month+'">Painel KM da versão aprovada ↗</a>':''}<button class="link" onclick="load(S.month,view)">Atualizar</button></div></div>`
+ if(view===2||view===3){
+  $('main').innerHTML=(view===2?(p?review(p,true):''):S.log.map(z=>review(z,false)).join(''))||'<section class="empty">'+(view===2?'Nenhuma proposta pendente.':'Sem decisões nesta competência.')+'</section>'
+  return
+ }
+ if(!b){$('main').innerHTML='<section class="empty"><h2>Comece pela planilha de Custo Variável</h2><p>Use a aba PROGRAMADO com o calendário preenchido. Você poderá conferir os números antes de aprovar.</p><br><button class="primary" onclick="upload()">Escolher planilha</button></section>';return}
+ let offset=(date(S.month).getDay()+b.start-1+6)%7
+ const days=b.daily.map(x=>`<button class="${x.d===day?'on':''}" onclick="day=${x.d};draw()" title="${fmt(x.f)} veículos · ${fmt(x.t)} viagens"><i class="${({D:'sun',S:'sat',M:'mix'})[x.tipo]||''}"></i><b>${pad(x.d)}</b><span>${types[x.tipo]}</span></button>`).join('')
+ const companies=[...new Set(b.rows.map(r=>r.empresa))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+ if(!companies.includes(co))co=''
+ $('main').innerHTML=`<div class="days">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>'<small>'+x+'</small>').join('')}${'<div></div>'.repeat(offset)}${days}</div>
+ <div class="bar"><h2>${dt(day)} · ${types[b.daily.find(x=>x.d===day).tipo]}</h2><button class="link" onclick="calendar()" ${p?'disabled':''}>${icon('edit')} Alterar tipo do dia</button></div>
+ <div class="kpis" id="cards"></div><section><div class="bar pad"><h2>${view?'Operação por empresa':'Programação por linha'}</h2>
+ ${view?'':`<div class="actions"><select aria-label="Empresa" onchange="co=this.value;drawRows()"><option value="">Todas as empresas</option>${companies.map(c=>'<option '+(co===c?'selected':'')+'>'+esc(c)+'</option>').join('')}</select>
+ <div class="search">${icon('search')}<input aria-label="Buscar linha" placeholder="Linha ou descrição" value="${esc(query)}" oninput="query=this.value;drawRows()"></div></div>`}</div><div id="rows"></div></section>
+ ${warnings(b.warnings)}<p class="note">A frota vem dos valores lançados no Custo. KM operacional inclui o rateio do Transporta, que aparece separado no Painel KM. T.U. integra a frota útil.</p>`
+ drawRows()
+}
+function table(head,body){return '<div class="scroll"><table><thead><tr>'+head.map((h,i)=>'<th class="'+(i===0?'left':'')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'}
+function val(r){
+ let j='USD'.indexOf(r.cal[day-1]),v=r.v;return [v[j+1],v[j+4],v[7],v[8],j?0:v[0]]
+}
+function drawRows(){
+ const data=S.data.rows.filter(r=>r.cal[day-1]!=='-'&&(view||((!co||r.empresa===co)&&(r.linha+' '+r.nome).toLowerCase().includes(query.trim().toLowerCase()))))
+ const sum=rows=>rows.reduce((z,r)=>{let [f,t,o,m,u]=val(r);return [z[0]+f,z[1]+t,z[2]+o*t,z[3]+m*f,z[4]+u]},[0,0,0,0,0])
+ const [f,t,o,m,u]=sum(data)
+ $('cards').innerHTML=[['bus','Frota',fmt(f),fmt(u)+' T.U.'],['trip','Viagens',fmt(t),fmt(data.length)+' registros'],['route','KM operacional',km(o),km(m)+' km morta'],['sum','KM total',km(o+m),'Programado em '+dt(day)]].map(([i,title,num,sub])=>`<article><div class="row">${icon(i)} ${title}</div><strong>${num}</strong><p>${sub}</p></article>`).join('')
+ if(view){
+ const names=[...new Set(data.map(r=>r.empresa))].sort()
+ $('rows').innerHTML=table(['Empresa','Frota','T.U.','Viagens','KM operacional','KM morta','KM total','Participação'],names.map((c,i)=>{
+ const [a,b,x,y,z]=sum(data.filter(r=>r.empresa===c)),pct=(x+y)/(o+m||1)*100
+ return `<tr><td class="left"><button class="link" onclick="co=this.textContent;query='';go(0)">${esc(c)}</button></td><td>${a}</td><td>${z}</td><td>${fmt(b)}</td><td>${km(x)}</td><td>${km(y)}</td><td><b>${km(x+y)}</b></td><td>${fmt(pct,1)}%<div class="meter"><div style="width:${pct}%"></div></div></td></tr>`
+ }).join(''));return
+ }
+ $('rows').innerHTML=data.length?table(['Linha','Empresa','Categoria','Tipo','Frota','T.U.','Viagens','KM oper.','KM morta','KM total','Ação'],data.map(r=>{
+ let [a,b,x,y,z]=val(r)
+ return `<tr><td class="left"><span class="line">${esc(r.linha)}</span><small title="${esc(r.nome)}">${esc(r.nome)}</small></td><td>${esc(r.empresa)}</td><td class="cat" title="${esc(r.ext)}">${esc(r.cat)}</td><td>${types[r.cal[day-1]]}</td><td>${a}</td><td>${z}</td><td>${b}</td><td>${km(b*x)}</td><td>${km(a*y)}</td><td><b>${km(a*y+b*x)}</b></td><td>${r.trp?'Rateio':'<button class="link" onclick="edit('+r.id+')" '+(S.pending?'disabled':'')+'>'+icon('edit')+' Editar</button>'}</td></tr>`
+ }).join(''))+'<div class="foot">'+data.length+' registro(s) · Totais calculados para os filtros selecionados.</div>':'<div class="empty">Nenhum registro corresponde à busca.</div>'
+}
+function warnings(w){
+ return w?.length?`<details ${view===2?'open':''}><summary>${w.length} alertas na importação · Ver registros</summary><ul>${w.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''
+}
+function review(p,pending){
+ const before=p.before||[],rows=p.after.filter(x=>p.days.includes(x.d))
+ const details=table(['Dia','Frota','Viagens','KM operacional','KM morta','KM total','Variação KM'],rows.map(x=>{
+  const b=before.find(y=>y.d===x.d),diff=(k,d=fmt)=>(b?d(b[k])+' → ':'')+d(x[k])
+  const change=b?x.o+x.m-b.o-b.m:0
+  return `<tr><td class="left">${dt(x.d)} · ${types[x.tipo]}</td><td>${diff('f')}</td><td>${diff('t')}</td><td>${diff('o',km)}</td><td>${diff('m',km)}</td><td><b>${km(x.o+x.m)}</b></td><td>${b?(change>0?'+':'')+km(change):'—'}</td></tr>`
+ }).join(''))
+ const diff=p.lineBefore?'<p>'+fields.map((x,i)=>x+' '+fmt(p.lineBefore[i],0+(i===2||i===3?2:0))+' → '+fmt(p.lineAfter[i],i===2||i===3?2:0)).join(' · ')+'</p>':''
+ const status=pending?'Aguardando decisão':p.approved?'Aprovada':'Recusada'
+ const changes=diff+warnings(p.warnings)+details
+ return `<div class="proposal"><div class="bar"><span class="tag ${pending||!p.approved?'gold':''}">${status}</span><small>${esc(p.actor)} · ${stamp(p.at)}</small></div>
+ <h2>${esc(p.label)}</h2><p>${esc(p.detail)}<br>${esc(p.note)}</p>
+ ${pending?changes+'<form id="decision"><div class="actions"><button class="primary" type="submit">Aprovar e aplicar</button><button type="button" onclick="decide(false)">Recusar</button><a class="btn" href="/custo/excel?mes='+S.month+'&draft=1">Baixar prévia em Excel</a></div><p class="error"></p></form>':'<details><summary>Ver comparação</summary>'+changes+'</details><small>Decisão de '+esc(p.by)+' em '+stamp(p.when)+'</small>'}</div>`
+}
+root.addEventListener('submit',e=>{if(e.target.id==='decision'){e.preventDefault();decide(true)}})
+async function decide(approve){
+ if(busy||!confirm(approve?'Aplicar a proposta ao Custo de '+nice(S.month)+'?':'Recusar esta proposta e manter a versão anterior?'))return
+ busy=true
+ try{await api('decision',{month:S.month,rev:S.rev,approve});await load(S.month);flash(approve?'Programação aprovada.':'Proposta recusada.')}
+ catch(e){flash(e.message)}finally{busy=false}
+}
+function modal(title,html,action,fn){
+ box.innerHTML=`<form><h2>${esc(title)}</h2>${html}<p class="error"></p><div class="actions"><button type="button" onclick="box.close()">Cancelar</button><button class="primary">${action}</button></div></form>`
+ box.querySelector('form').onsubmit=e=>send(e,fn);box.showModal()
+}
+const range=(a,b,optional=false,min=1,max=31)=>'<div class="fields">'+['Dia inicial','Dia final'].map((s,i)=>`<label>${s}<input type="number" name="${i?'b':'a'}" min="${min}" max="${max}" value="${i?b:a}" ${optional?'':'required'}></label>`).join('')+'</div>'
+const reason='<label>Motivo da alteração<input name="note" minlength="2" maxlength="220" placeholder="Ex. Redução por demanda" required></label>'
+async function stage(url,body){
+ const r=await api(url,body)
+ box.close();await load(r.month,2);window.scrollTo(0,0)
+}
+function upload(){
+ modal('Importar Custo Variável',`<p>Recalcule e salve a planilha no Excel. Selecione o arquivo com a aba PROGRAMADO.</p><label>Arquivo de até 25 MB<input type="file" name="file" onchange="document.getElementById('transporta').replaceChildren()" required accept=".xlsx,.xlsm"></label><p>Em branco, usamos os parâmetros BM1 e BN1. Para importar o mês todo, informe os dias inicial e final.</p>${range('','',true)}<div class="notice">Após a aprovação, a importação substitui a competência inteira. Para alterar uma linha, use Editar.</div><div id="transporta"></div>`,'Conferir importação',fd=>stage('import',fd))
+}
+function download(){
+ const b=S.data
+ modal('Exportar programação',`<p>${nice(S.month)} · Selecione o intervalo do relatório. Para exportar uma data, repita o dia nos dois campos.</p>${range(b.start,b.end,false,b.start,b.end)}<p>O arquivo inclui PROGRAMADO, RESUMO IMMU e totais diários.</p>`,'Baixar Excel',fd=>{
+ if(+fd.get('a')>+fd.get('b'))throw Error('Confira o intervalo.')
+ location.href='/custo/excel?mes='+S.month+'&'+new URLSearchParams(fd);box.close()
+ })
+}
+function change(p){return stage('change',{...p,month:S.month,rev:S.rev})}
+function calendar(){
+ modal('Programação de '+dt(day),`<p>O novo tipo será aplicado a todos os registros ativos nesta data, inclusive exceções. A lista de linhas não muda.</p><label>Usar programação de<select name="tipo"><option value="U">Dia útil</option><option value="S">Sábado</option><option value="D">Domingo</option></select></label>${reason}`,'Comparar',fd=>change({kind:'calendar',tipo:fd.get('tipo'),note:fd.get('note'),a:day,b:day}))
+}
+function edit(id){
+ const r=S.data.rows.find(x=>x.id===id),tipo=r.cal[day-1],v=val(r),a=r.cal.search(/[^-]/)+1,b=r.cal.replace(/-+$/,'').length
+ modal(r.empresa+' · '+r.linha+' · '+r.cat,`<p>${esc(r.nome)}<br>${esc(r.ext)} · ${dt(a)} a ${dt(b)}<br>${esc(r.obs)}</p>
+ <div class="notice">Somente datas do tipo <b>${types[tipo]}</b> neste registro serão alteradas. Por padrão, só o dia selecionado.</div>
+ ${range(day,day,false,a,b)}<div class="fields">${fields.map((label,i)=>`<label>${label}<input required type="number" name="v${i}" value="${v[i]}" min="0" max="1000000" step="${i===2||i===3?'any':'1'}" ${i===4&&tipo!=='U'?'readonly':''}></label>`).join('')}</div>${reason}`,'Comparar',fd=>change({kind:'edit',id,tipo,a:+fd.get('a'),b:+fd.get('b'),note:fd.get('note'),v:v.map((_,i)=>+fd.get('v'+i))}))
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+window.addEventListener('unhandledrejection',e=>flash(e.reason.message))
+load().catch(e=>{if(!S){login();if(!e.message.startsWith('Entre'))flash(e.message)}})
+</script></html>
