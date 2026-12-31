@@ -16,6 +16,7 @@ import requests
 from km_processor import merge_source, apply_non_operated, build_report, build_report_from_file, line_efficiency, line_values, write_report_from_payload
 from supabase_history import SupabaseHistory
 from detailed_report import detailed_report
+from acop_online import integrar
 
 app = Flask(__name__, template_folder=".")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
@@ -538,6 +539,10 @@ def download():
     except Exception as error:
         app.logger.exception("Falha ao baixar relatório")
         return jsonify({"error": f"Falha ao baixar o relatório: {error}"}), 500
+
+
+# O servidor mantém a mesma entrada no Render, inclusive com o Custo desativado.
+integrar(app)
 
 
 if __name__ == "__main__":

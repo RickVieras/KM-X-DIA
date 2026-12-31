@@ -21,7 +21,7 @@ main{max-width:1440px;padding:20px 16px}.grid{gap:14px}.grid>.panel{padding:13px
   <label class="date-field">DATA INICIAL<input id="startDate" type="date"></label><label class="date-field">DATA FINAL<input id="endDate" type="date"></label>
   <label style="display:flex;align-items:center;gap:6px"><input id="detailedDownload" type="checkbox" onchange="configureDetailedDownload()"> Resumo detalhado</label>
   <span id="detailedOptions" hidden><label>Dia <select id="downloadDay" aria-label="Dia do resumo detalhado" onchange="configureDownloadSources()"></select></label> <label>Planilha de referência <select id="downloadSource" aria-label="Planilha de referência"></select></label></span>
-  <a id="downloadLink" class="secondary" href="/baixar-planilha">Baixar planilha</a><button id="adminToggle" class="secondary admin-toggle" onclick="toggleAdmin()">🔒 Administração</button>
+  {% if config.get('CUSTO_DISPONIVEL') %}<a class="secondary" href="/custo/">Custo Online</a> {% endif %}<a id="downloadLink" class="secondary" href="/baixar-planilha">Baixar planilha</a><button id="adminToggle" class="secondary admin-toggle" onclick="toggleAdmin()">🔒 Administração</button>
 </div></header>
 <section id="adminPanel" class="panel admin-panel" hidden>
   <div class="admin-head"><div><h2>Área administrativa</h2><p class="hint">Atualizações e exclusões ficam disponíveis somente após autenticação.</p></div><button class="secondary" onclick="sairAdmin()">Sair</button></div>
