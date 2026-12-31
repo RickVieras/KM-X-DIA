@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from collections import deque
 from time import monotonic
-from threading import Lock, Thread
+from threading import Lock
 import logging
 from tempfile import TemporaryDirectory
 from io import BytesIO
@@ -113,9 +113,12 @@ def install(app):
         period(m)
         return store.get(m)
 
-    def check_table():
+    def check_table(timeout=(5, 20)):
         if not store.local:
-            result = store.call("GET", {"select": "mes,rev,aprovado,corpo", "limit": "0"})
+            result = store.call(
+                "GET", {"select": "mes,rev,aprovado,corpo", "limit": "0"},
+                timeout=timeout,
+            )
             if result != []:
                 raise RuntimeError("Resposta inesperada ao verificar a tabela.")
 
@@ -127,7 +130,7 @@ def install(app):
     def check_at_boot():
         log = logging.getLogger("gunicorn.error")
         try:
-            check_table()
+            check_table(timeout=(2, 3))
         except Exception as error:
             log.warning("ACOP custo_meses leitura falhou (%s)", type(error).__name__)
         else:
@@ -300,6 +303,6 @@ def install(app):
         return send_file(buf, download_name=name, as_attachment=True)
 
     app.register_blueprint(bp)
-    # A verificação não bloqueia o painel e nunca registra segredos nem dados.
+    # Com preload, conclua a consulta antes do fork para não herdar locks de importação.
     if not store.local and os.getenv("RENDER"):
-        Thread(target=check_at_boot, name="custo-leitura", daemon=True).start()
+        check_at_boot()

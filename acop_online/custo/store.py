@@ -22,7 +22,7 @@ class Store:
                     "CREATE TABLE IF NOT EXISTS custo_meses (mes TEXT PRIMARY KEY, rev INTEGER NOT NULL, corpo TEXT NOT NULL)"
                 )
 
-    def call(self, method, params, row=None):
+    def call(self, method, params, row=None, *, timeout=(5, 20)):
         if not self.url.startswith("https://") or not self.key:
             raise RuntimeError("Configuração ausente")
         headers = {"apikey": self.key, "Prefer": "return=representation"}
@@ -34,7 +34,7 @@ class Store:
             params=params,
             headers=headers,
             json=row,
-            timeout=(5, 20),
+            timeout=timeout,
             allow_redirects=False,
         )
         if res.status_code == 409:

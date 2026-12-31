@@ -36,7 +36,7 @@ def configurado():
 
 
 def integrar(painel):
-    """Monta /custo uma única vez na inicialização, sem consultar o banco."""
+    """Monta /custo uma única vez na inicialização."""
     if os.getenv("CUSTO_ATIVO", "").strip().lower() not in ("1", "true"):
         return
 
